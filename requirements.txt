@@ -1,0 +1,29 @@
+Hired! application - installation requirements
+
+This is a React/Vite JavaScript application, not a Python application. Install
+JavaScript dependencies with npm using package.json and package-lock.json;
+this file documents the machine and backend requirements.
+
+Required software
+- Node.js ^20.19.0 or >=22.12.0
+- npm (included with Node.js)
+- macOS, Windows, or Linux
+- Internet access to install npm packages and connect to Supabase
+
+Required configuration
+- A Supabase project
+- VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.local
+- Supabase database migrations applied; see README.md for the ordered list
+
+Install and run on another computer
+1. Copy the project folder to that computer.
+2. Copy .env.example to .env.local and set the Supabase values above.
+3. Open a terminal in the project folder and run:
+
+   npm ci
+   npm run dev
+
+To open the development app from another device on the same trusted network,
+run `npm run dev -- --host 0.0.0.0` and visit
+`http://<computer-lan-ip>:5173`. Allow that origin in Supabase Auth redirect
+settings if sign-in or email confirmation is used.
