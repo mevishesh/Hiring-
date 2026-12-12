@@ -30,7 +30,7 @@ export function AuthScreen({ client, locale, onLocaleChange, initialError = '', 
 
   useEffect(() => {
     const handlePopState = () => {
-      setMode(window.location.pathname === '/register' ? 'register' : 'login')
+      setMode(window.location.pathname.endsWith('/register') ? 'register' : 'login')
       setNotice('')
       setErrorMessage('')
       setPasswordResetSent(false)
@@ -155,7 +155,7 @@ export function AuthScreen({ client, locale, onLocaleChange, initialError = '', 
       <header className="auth-topbar">
         <a
           className="platform-brand"
-          href="/"
+          href={import.meta.env.BASE_URL}
           aria-label={t.brand}
           onClick={(event) => {
             if (onBackToLanding) {

@@ -72,7 +72,7 @@ function PortalShell({
     <div className={profile.role === 'employer' ? 'portal-frame portal-frame-employer' : 'portal-frame'} lang={locale}>
       {mobileOpen && <button className="portal-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside className={`portal-sidebar ${mobileOpen ? 'portal-sidebar-open' : ''}`}>
-        <a className="platform-brand" href="/" aria-label={t.brand}>
+        <a className="platform-brand" href={import.meta.env.BASE_URL} aria-label={t.brand}>
           <span className="platform-brand-mark">H</span><span>{t.brand}</span>
         </a>
         <div className="portal-workspace-label">{profile.role === 'candidate' ? t.candidate : t.employer} {t.overview}</div>

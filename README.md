@@ -40,6 +40,20 @@ The app intentionally does not fall back to fake data or local authentication. T
 
 To access the development app from another device on the same trusted network, start Vite with `npm run dev -- --host 0.0.0.0`, then open `http://<computer-lan-ip>:5173` on that device. Add the LAN origin to Supabase Auth redirect settings if using sign-in or email confirmation.
 
+## Deploy to GitHub Pages
+
+The repository includes a GitHub Actions workflow at [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml). It builds and deploys the frontend whenever changes are pushed to `main`, or when manually started from the Actions tab.
+
+1. In GitHub, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
+2. Open **Settings → Secrets and variables → Actions → Variables** and add:
+   - `VITE_SUPABASE_URL`: your Supabase project URL.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: your Supabase publishable key. This key is intended for browser use; never use a service-role or secret key here.
+   - `VITE_CONTACT_EMAIL` (optional): contact address shown by the landing-page contact flow.
+3. Push changes to `main`, then check the **Actions** tab for deployment status and the published URL.
+4. In Supabase Auth settings, add the GitHub Pages URL to the allowed site URLs and redirect URLs. Keep your local development URL there too if needed.
+
+The workflow sets Vite's base path from the repository name, serves the app's client-side routes through a GitHub Pages fallback, and supports `username.github.io` repositories. GitHub Pages hosts only the frontend; Supabase database, authentication, storage, and Edge Functions remain hosted by Supabase. The Supabase migrations and `score-submission` Edge Function must already be deployed for those features to work.
+
 ## First company verification
 
 New employer accounts can sign in immediately, but cannot post jobs or review candidate submissions until an administrator verifies the company. For a local pilot, run this statement in the Supabase SQL Editor after replacing the email:

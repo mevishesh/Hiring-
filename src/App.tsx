@@ -10,12 +10,26 @@ import './App.css'
 const CandidatePortal = lazy(() => import('./platform/Portals').then((module) => ({ default: module.CandidatePortal })))
 const EmployerPortal = lazy(() => import('./platform/Portals').then((module) => ({ default: module.EmployerPortal })))
 
+const appBasePath = import.meta.env.BASE_URL
+const appBasePrefix = appBasePath === '/' ? '' : appBasePath.replace(/\/$/, '')
+
+function getAppPathname(pathname: string) {
+  if (!appBasePrefix) return pathname
+  if (pathname === appBasePrefix || pathname === appBasePath) return '/'
+  return pathname.startsWith(`${appBasePrefix}/`) ? pathname.slice(appBasePrefix.length) : pathname
+}
+
+function getBrowserPathname(pathname: string) {
+  if (!appBasePrefix) return pathname
+  return pathname === '/' ? appBasePath : `${appBasePrefix}${pathname}`
+}
+
 function BackendSetup({ locale, onLocaleChange, onBackToLanding }: { locale: Locale; onLocaleChange: () => void; onBackToLanding?: () => void }) {
   const t = getCopy(locale)
   return (
     <main className="setup-page" lang={locale}>
       <header className="setup-topbar">
-        <a className="platform-brand" href="/" aria-label={t.brand}>
+        <a className="platform-brand" href={appBasePath} aria-label={t.brand}>
           <span className="platform-brand-mark">H</span><span>{t.brand}</span>
         </a>
         {onBackToLanding && <button className="auth-back-button" type="button" onClick={onBackToLanding}>{t.landingReturn}</button>}
@@ -31,7 +45,7 @@ function BackendSetup({ locale, onLocaleChange, onBackToLanding }: { locale: Loc
           <li>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.</li>
           <li>Run the SQL migration in <code>supabase/migrations</code>.</li>
         </ol>
-        <a className="setup-link" href="/README.md">{t.setupDocs}</a>
+        <a className="setup-link" href={`${appBasePath}README.md`}>{t.setupDocs}</a>
       </section>
     </main>
   )
@@ -43,7 +57,7 @@ function App() {
   const [profileState, setProfileState] = useState<{ userId: string; profile: ProfileRow | null; error: string } | null>(null)
   const [authLoading, setAuthLoading] = useState(Boolean(supabase))
   const [authError, setAuthError] = useState('')
-  const [pathname, setPathname] = useState(window.location.pathname)
+  const [pathname, setPathname] = useState(() => getAppPathname(window.location.pathname))
   const profileResult = session?.user.id === profileState?.userId ? profileState : null
   const profile = profileResult?.profile ?? null
   const profileLoading = Boolean(session && !profileResult)
@@ -61,15 +75,16 @@ function App() {
       ? '/login'
       : validPaths.includes(pathname) ? pathname : '/'
   const navigate = useCallback((path: string, replace = false) => {
-    if (window.location.pathname !== path) {
-      if (replace) window.history.replaceState(null, '', path)
-      else window.history.pushState(null, '', path)
+    const browserPathname = getBrowserPathname(path)
+    if (window.location.pathname !== browserPathname) {
+      if (replace) window.history.replaceState(null, '', browserPathname)
+      else window.history.pushState(null, '', browserPathname)
     }
     setPathname(path)
   }, [])
 
   useEffect(() => {
-    const handlePopState = () => setPathname(window.location.pathname)
+    const handlePopState = () => setPathname(getAppPathname(window.location.pathname))
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
@@ -108,8 +123,9 @@ function App() {
   }, [client, genericError, navigate])
 
   useEffect(() => {
-    if (window.location.pathname !== resolvedPathname) {
-      window.history.replaceState(null, '', resolvedPathname)
+    const browserPathname = getBrowserPathname(resolvedPathname)
+    if (window.location.pathname !== browserPathname) {
+      window.history.replaceState(null, '', browserPathname)
     }
   }, [resolvedPathname])
 
